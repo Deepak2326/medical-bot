@@ -1,4 +1,4 @@
-# Medical Bot
+# Medical Chatbot
 
 A medical question-answering chatbot built with Flask, Gemini, LangChain, and Pinecone. It retrieves information from a PDF knowledge base first, then uses Tavily web search when the retrieved evidence is insufficient or the question requires current information.
 
