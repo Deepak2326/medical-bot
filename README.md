@@ -5,6 +5,14 @@ A medical question-answering chatbot built with Flask, Gemini, LangChain, and Pi
 Answers are organized around the question, with relevant sections, source references, and explicit limitations when evidence is incomplete.
 
 > This project is an educational medical information assistant. It is not a diagnostic tool or a substitute for professional medical advice, diagnosis, treatment, or emergency care.
+>
+> ## Live Demo
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20Now-brightgreen?style=for-the-badge)](https://medical-bot-rah5.onrender.com)
+
+Experience the AI-powered Medical Chatbot directly in your browser.
+
+> Note: The application is hosted on Render's free tier. The initial response may take longer due to cold starts.
 
 ## Features
 
