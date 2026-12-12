@@ -14,6 +14,8 @@ services:
         sync: false
       - key: GOOGLE_API_KEY
         sync: false
+      - key: TAVILY_API_KEY
+        sync: false
       - key: SENTENCE_TRANSFORMERS_HOME
         value: ./model_cache
       - key: OMP_NUM_THREADS

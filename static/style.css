@@ -6,6 +6,12 @@ body,html{
 	background: linear-gradient(to right, rgb(38, 51, 61), rgb(50, 55, 65), rgb(33, 33, 78));
 }
 
+.answer-content { overflow-wrap: anywhere; }
+.answer-content h6 { font-weight: 700; margin: 0.75rem 0 0.35rem; }
+.answer-content ul { padding-left: 1.25rem; margin-bottom: 0.6rem; }
+.answer-content p:last-child { margin-bottom: 0; }
+.answer-content a { color: #102c51; text-decoration: underline; }
+
 .chat{
 	margin-top: auto;
 	margin-bottom: auto;
