@@ -1,87 +1,151 @@
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Medora AI · Your AI-powered health information assistant</title>
+  <script>
+    try {
+      if (localStorage.getItem('medora-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  {% set logo = url_for('static', filename='medora.svg') %}
+  <link rel="icon" href="{{ logo }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+</head>
+<body>
+  {% set paths = {
+    'panel': 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16',
+    'plus': 'M12 5v14M5 12h14',
+    'chat': 'M21 11.5a9 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.5-5A8 8 0 0 1 3 11.5a9 8.5 0 0 1 18 0Z',
+    'help': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.3 9a2.8 2.8 0 1 1 4.3 2.4Q12 12.4 12 14m0 3h.01',
+    'info': 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9h.01',
+    'moon': 'M21 13A9.1 9.1 0 1 1 11 3a7.4 7.4 0 0 0 10 10Z',
+    'sun': 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
+    'menu': 'M3 5h18M3 12h18M3 19h18',
+    'close': 'm6 6 12 12M6 18 18 6',
+    'shield': 'M12 2Q8 5 4 5v6q0 7 8 11 8-4 8-11V5q-4 0-8-3ZM9 12l2 2 4-4',
+    'spark': 'M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 2v6m-3-3h6',
+    'stethoscope': 'M5 3H3v5a5 5 0 0 0 10 0V3h-2M5 2v2m6-2v2M8 13v2.5a5.5 5.5 0 0 0 11 0V13m2.5-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+    'pill': 'M4 20a5.2 5.2 0 0 1 0-7.4L12.6 4a5.23 5.23 0 0 1 7.4 7.4L11.4 20A5.2 5.2 0 0 1 4 20ZM8.3 8.3l7.4 7.4',
+    'heart': 'M3.6 13A5.9 5.9 0 0 1 12 4.7 5.9 5.9 0 0 1 20.4 13L12 21 3.6 13ZM2 12h5l2-3 3 7 2.5-6 1.5 2h6',
+    'clipboard': 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M10 2h4q1 0 1 1v2q0 1-1 1h-4Q9 6 9 5V3q0-1 1-1ZM8 11h.01M12 11h4m-8 5h.01M12 16h4',
+    'arrow': 'M5 19 19 5M6 5h13v13',
+    'up': 'M12 20V4m-7 7 7-7 7 7',
+    'copy': 'M9 8h10q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2',
+    'check': 'm4 12 5 5 11-11',
+    'external': 'M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M10 14 21 3m-8 0h8v8',
+    'down': 'm6 9 6 6 6-6'
+  } %}
+  {% macro icon(name) -%}
+    <svg class="icon {{ name }}" aria-hidden="true" viewBox="0 0 24 24"><path d="{{ paths[name] }}"/></svg>
+  {%- endmacro %}
+  {% macro brand() -%}
+    <span class="brand"><img src="{{ logo }}" alt="" width="36" height="36"><span>Medora <b>AI</b></span></span>
+  {%- endmacro %}
 
-<!DOCTYPE html>
-<html>
-	<head>
-		<title>Chatbot</title>
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
-		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
-	</head>
-	
-	
-	<body>
-		<div class="container-fluid h-100">
-			<div class="row justify-content-center h-100">		
-				<div class="col-md-8 col-xl-6 chat">
-					<div class="card">
-						<div class="card-header msg_head">
-							<div class="d-flex bd-highlight">
-								<div class="img_cont">
-									<img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img">
-									<!-- <img src="https://www.prdistribution.com/spirit/uploads/pressreleases/2019/newsreleases/d83341deb75c4c4f6b113f27b1e42cd8-chatbot-florence-already-helps-thousands-of-patients-to-remember-their-medication.png" class="rounded-circle user_img"> -->
-									<span class="online_icon"></span>
-								</div>
-								<div class="user_info">
-									<span>Medical Chatbot</span>
-									<p>Ask me anything!</p>
-								</div>
-							</div>
-						</div>
-						<div id="messageFormeight" class="card-body msg_card_body">
-							
-							
-						</div>
-						<div class="card-footer">
-							<form id="messageArea" class="input-group">
-                                <input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg" required/>
-								<div class="input-group-append">
-									<button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
-								</div>
-							</form>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<script>
-			$(document).ready(function() {
-				$("#messageArea").on("submit", function(event) {
-					const date = new Date();
-					const hour = date.getHours();
-					const minute = date.getMinutes();
-					const str_time = hour+":"+minute;
-					var rawText = $("#text").val();
+  <div id="shade"></div>
+  <aside id="sidebar" aria-label="Chat navigation">
+    <div class="identity">
+      {{ brand() }}
+      <button id="collapse" class="square" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true" aria-controls="sidebar">{{ icon('panel') }}</button>
+      <button id="close-menu" class="square mobile" aria-label="Close menu">{{ icon('close') }}</button>
+    </div>
+    <button id="new-chat" class="nav-item" title="New Chat" aria-label="New Chat">{{ icon('plus') }}<span>New Chat</span></button>
+    <div class="current">
+      <h2>Conversation</h2>
+      <button id="current-chat" class="nav-item" title="Current chat" aria-label="Current chat" aria-current="page">{{ icon('chat') }}<span>Current chat</span></button>
+    </div>
+    <nav aria-label="Help and preferences">
+      <button class="nav-item" data-dialog="how" title="How it works" aria-label="How it works">{{ icon('help') }}<span>How it works</span></button>
+      <button class="nav-item" data-dialog="about" title="About Medora AI" aria-label="About Medora AI">{{ icon('info') }}<span>About Medora AI</span></button>
+      <button id="theme" class="nav-item" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
+        {{ icon('moon') }}{{ icon('sun') }}<span>Dark mode</span><span class="switch"></span>
+      </button>
+    </nav>
+  </aside>
 
-					var safeText = $('<div>').text(rawText).html();
-					var userHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send">' + safeText + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
-					
-					$("#text").val("");
-					$("#messageFormeight").append(userHtml);
+  <main>
+    <header>
+      <button id="menu" class="square mobile" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">{{ icon('menu') }}</button>
+      {{ brand() }}
+      <span class="page-name">{{ icon('spark') }} Health Assistant</span>
+      <button class="privacy" data-dialog="privacy" aria-label="Privacy tips" title="Privacy tips">{{ icon('shield') }}<span>Privacy tips</span></button>
+    </header>
 
-					$.ajax({
-						data: {
-							msg: rawText,	
-						},
-						type: "POST",
-						url: "/get",
-					}).done(function(data) {
-						var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + data + '<span class="msg_time">' + str_time + '</span></div></div>';
-						$("#messageFormeight").append($.parseHTML(botHtml));
-                    }).fail(function(xhr) {
-                        var message = xhr.status === 400 ? xhr.responseText : "The service is unavailable. Please try again.";
-                        var errorBubble = $('<div class="d-flex justify-content-start mb-4"><div class="msg_cotainer"></div></div>');
-                        errorBubble.find('.msg_cotainer').text(message);
-                        $('#messageFormeight').append(errorBubble);
-                    });
-					event.preventDefault();
-				});
-			});
-		</script>
-        
-    </body>
+    <div id="viewport">
+      <div id="scroll" tabindex="0" aria-label="Chat workspace" role="region">
+        <section id="welcome" class="column" aria-labelledby="greeting">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 400 100" fill="none">
+              <path d="M0 52h56l6-8 8 17 12-35 11 49 9-23h42m112 0h42l8-19 11 41 11-48 10 35 7-9h55"/>
+              <circle cx="43" cy="52" r="3"/><circle cx="357" cy="52" r="3"/>
+            </svg>
+            <img src="{{ logo }}" width="60" height="60" alt="">
+          </div>
+          <h1 id="greeting">How can I help you <span>today?</span></h1>
+          <p>Ask a health question and explore information from medical references.</p>
+          <div class="suggestions">
+            {% for symbol, label, question in [
+              ('stethoscope', 'Understand Symptoms', 'What are the common causes of a persistent cough?'),
+              ('pill', 'Medication Information', 'How does paracetamol work?'),
+              ('heart', 'Health & Wellness', 'How can I improve my sleep quality?'),
+              ('clipboard', 'Understand Conditions', 'What is the difference between type 1 and type 2 diabetes?')
+            ] %}
+              <button class="suggestion">
+                {{ icon(symbol) }}
+                <span><strong>{{ label }}</strong><span class="question">{{ question }}</span></span>
+                {{ icon('arrow') }}
+              </button>
+            {% endfor %}
+          </div>
+        </section>
+        <div id="messageFormeight" class="column" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" hidden></div>
+      </div>
+      <button id="latest" class="square" aria-label="Scroll to bottom" title="Scroll to bottom" hidden>{{ icon('up') }}</button>
+    </div>
+
+    <footer class="column">
+      <form id="messageArea" action="/get" method="post" autocomplete="off">
+        <textarea id="text" name="msg" rows="1" required aria-label="Health question" aria-describedby="disclaimer" placeholder="Ask a health-related question..." autocomplete="off"></textarea>
+        <button type="submit" id="send" class="square" aria-label="Send message" disabled>{{ icon('up') }}</button>
+      </form>
+      <p id="disclaimer">Medora AI provides general health information and may make mistakes. Consult a qualified healthcare professional for medical advice. <span>Avoid sharing identifying personal information.</span></p>
+    </footer>
+  </main>
+
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button class="square" aria-label="Close">{{ icon('close') }}</button></form>
+    <h2 id="dialog-title"></h2>
+    <div id="how" hidden>
+      <p>Ask one question at a time. Each request is independent, so include the relevant context in your question.</p>
+      <p>Medora AI looks for passages in its medical library. When more evidence or current information is needed, it can search selected health websites.</p>
+      <p>Expand Sources when available to review the references. The AI can misinterpret them.</p>
+    </div>
+    <div id="about" hidden>
+      <p>Your AI-powered health information assistant</p>
+      <p>Medora AI uses Gemini and medical references to help you explore health topics. It can make mistakes and cannot replace professional advice, diagnosis, treatment or emergency care.</p>
+    </div>
+    <div id="privacy" hidden>
+      <p>Avoid sharing names, contact details, patient IDs or other identifying personal information.</p>
+      <p>Your question is processed by external services including Gemini. When web search is needed, a search query may also be sent to Tavily.</p>
+      <p>New Chat clears the conversation from this page. Only your theme preference is saved in browser storage.</p>
+    </div>
+  </dialog>
+  <template id="assistant">
+    <article>
+      <h2><img src="{{ logo }}" width="28" height="28" alt=""> Medora AI</h2>
+    </article>
+  </template>
+  <template id="loading">
+    <div class="loading" role="status"><span><i></i><i></i><i></i></span>Preparing your response...</div>
+  </template>
+  <template id="copy">
+    <button class="copy-button">{{ icon('copy') }}{{ icon('check') }}<span aria-live="polite">Copy response</span></button>
+  </template>
+  <template id="sources"><details><summary>Sources {{ icon('down') }}</summary></details></template>
+  <template id="external">{{ icon('external') }}</template>
+</body>
 </html>
